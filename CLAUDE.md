@@ -1,0 +1,81 @@
+# Scan - Development Guide
+
+**A free iPhone document scanner from ImerTek that makes searchable PDFs**
+
+## Project Overview
+
+Scan photographs paper with VisionKit's document camera and saves each scan as a PDF in which the
+page looks exactly like the paper and an invisible OCR text layer makes it searchable, selectable
+and copyable. It replaces Adobe Scan for its owner, and is given away free on the App Store.
+
+Studio rules live in [ImerTek/studio](https://github.com/ImerTek/studio). `PRINCIPLES.md` there is
+binding: no ads, accounts, tracking or analytics; everything stays on the device and works
+offline; one job, no upsells. Anything that would change the App Store privacy label ("Data Not
+Collected") or the app's page on imertek.ca needs the owner's decision first.
+
+**Current Status:** early development (November 2026). The app target is still Apple's template;
+`Packages/ScanCore` holds the page geometry and file naming. The roadmap is Phase 1 (scan to
+searchable PDF to share sheet), Phase 2 (library and search), Phase 3 (page editing and quality),
+Phase 4 (App Store).
+
+## Tech Stack
+
+- **Xcode:** 27.2. The project is in Xcode 27's text format, `Scan.xcodeproj/project.xcproj`,
+  not `project.pbxproj`. It is readable and diffable, and safe to edit by hand while Xcode is
+  closed. Quit Xcode before editing it or moving files.
+- **iOS Target:** 27.0, iPhone only (`TARGETED_DEVICE_FAMILY = 1`). The app is built for its
+  owner's phone, so it targets the current iOS: use new APIs freely, with no `#available`
+  checks.
+- **Swift:** 5.0 language mode, `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor`,
+  `SWIFT_APPROACHABLE_CONCURRENCY = YES`, `MemberImportVisibility` on.
+- SwiftUI, SwiftData, VisionKit (`VNDocumentCameraViewController`), Vision OCR, PDF output through
+  `UIGraphicsPDFRenderer`.
+
+## ScanCore and its boundary rule
+
+`Packages/ScanCore` is a local Swift package (swift-tools 6.0, iOS 18 / macOS 15) linked to the
+Scan target. It holds the logic that can be tested without a simulator: mapping Vision's
+normalised, bottom-left text boxes to top-left PDF page points; page rotation; page size; scan
+titles and PDF file names.
+
+- **ScanCore imports Foundation only.** No SwiftUI, UIKit, SwiftData, Vision, PDFKit or
+  CoreGraphics. The app maps framework types to ScanCore's at the edge.
+- It builds in Swift 6 language mode and doesn't inherit MainActor. Make its types `Sendable`
+  value types, and mark what the app uses `public`.
+- It stays at iOS 18 / macOS 15 so its tests run on macOS with `swift test`. Don't raise it to
+  match the app.
+
+## Code carried over from GFPriceChecker
+
+Phase 1 copies proven pieces from the archived
+[CuWilliams/GFPriceChecker](https://github.com/CuWilliams/GFPriceChecker) (same author, MIT), in
+one commit that names the source: `DocumentScannerView` (changed to return every page),
+`SubstituteScannerView`, `ScannerImageProvider`, `SampleScanImages`, `OCRService.extractText`,
+`ImageStorageService`, `ImageViewer` and `ErrorHandler`.
+
+Known facts that came with them:
+- `VNDocumentCameraViewController` never returns an image in the Simulator, and its `isSupported`
+  reports `true` there anyway. Choose the substitute scanner with `targetEnvironment(simulator)`.
+- SwiftUI sheets can present before the state they read commits; drive them off a separate
+  trigger, or keep that state in a view model.
+- `&&` and `||` take autoclosures, so neither side can `await`; nest the `if`s instead.
+
+## Testing
+
+- **ScanCore:** `cd Packages/ScanCore && swift test` (Swift Testing, no simulator).
+- **App:** `xcodebuild test -project Scan.xcodeproj -scheme Scan -destination 'platform=iOS Simulator,name=iPhone 18 Pro,OS=27.0' -parallel-testing-enabled NO`.
+  Keep `OS=`: only the iOS 27.0 runtime can run a 27.0 app, and its iPhones are the 18 Pro, 18 Pro
+  Max, 17, 17e and Air. Without `-parallel-testing-enabled NO` xcodebuild clones a second simulator
+  and can fail to boot it. Swift Testing prints no "Test case" lines; grep for `"✘|✔|Test run with|TEST (SUCCEEDED|FAILED)|error:"`.
+- Swift Testing, not XCTest. Use in-memory SwiftData containers and keep the `ModelContainer`
+  alive while its context is in use.
+- Prove a new test can fail: break what it guards, watch it go red, revert.
+- The searchable-PDF test builds a PDF from a sample image and checks `PDFDocument.string`
+  contains the sample's words.
+- The owner does the device testing: real scans, then searching and selecting text in Files and
+  Preview.
+
+## Git Workflow
+
+Branch `main`; feature branches `claude/<description>`. Imperative commit messages ending with the
+Co-Authored-By line. Clean build with zero warnings before a PR.
