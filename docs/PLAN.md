@@ -20,16 +20,16 @@ This is the code that's genuinely new. For each page:
 1. Draw the page image across the whole PDF page with `UIGraphicsPDFRenderer`. The page size
    comes from `PageGeometry.pageSize(forImage:paper:)`: the image's longer side is fitted to
    Letter's longer side.
-2. Run Vision text recognition (`.accurate`). For each recognised line, convert its box from
+2. Run Vision's `RecognizeDocumentsRequest`. For each recognised line, convert its box from
    Vision's normalised, bottom-left coordinates to the page's top-left points with
    `PageGeometry.pageRect(for:on:)`. A rotated page uses `PageGeometry.rotate`.
 3. Draw the line's text with `CGContext.setTextDrawingMode(.invisible)`. Size the font to the
    box's height, and stretch it sideways with `PageGeometry.horizontalScale` so that it fills the
    box's width. That way a text selection highlights the printed words.
 
-Since iOS 26, Vision also has `RecognizeDocumentsRequest`, which returns paragraphs, lists and
-tables. It may give a better text layer than line-by-line recognition. Try it in Phase 1 and
-compare the results on real scans.
+Phase 1 tried both Vision requests on real scans: the line-by-line `VNRecognizeTextRequest`, and
+`RecognizeDocumentsRequest` (iOS 26), which also understands paragraphs, lists and tables.
+`RecognizeDocumentsRequest` gave the better text layer, so it is the only one the app uses.
 
 ## Phases
 
