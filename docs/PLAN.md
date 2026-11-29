@@ -39,12 +39,15 @@ Phase 1 tried both Vision requests on real scans: the line-by-line `VNRecognizeT
   return every page; today it returns only `imageOfPage(at: 0)`),
   `SubstituteScannerView.swift`, `ScannerImageProvider.swift`, `SampleScanImages.swift`,
   `Services/OCRService.swift` (only `extractText(from:)`; leave the price and receipt code
-  behind), `Services/ImageStorageService.swift`, `Utilities/ImageViewer.swift`,
-  `Utilities/ErrorHandler.swift`.
+  behind), `Utilities/ImageViewer.swift`, `Utilities/ErrorHandler.swift`.
+  `ImageStorageService` was left for Phase 2, since nothing in Phase 1 stores images.
 - Write the PDF writer, and show a share sheet for Files, Mail and AirDrop.
 - Remove the template's `Item` model and list.
 
 **Phase 2: library and search.**
+- Copy `Services/ImageStorageService.swift` from GFPriceChecker, from the same commit as Phase 1
+  (`502ee12`), and name the source in the commit. It stores each page image, and a thumbnail,
+  under a UUID.
 - A SwiftData `Scan` model: a title (defaults to `ScanNaming.defaultTitle`, editable), the
   created date, ordered pages (image UUIDs), the recognised text for search, and the quality
   settings.

@@ -53,7 +53,8 @@ Phase 1 copies proven pieces from the archived
 [CuWilliams/GFPriceChecker](https://github.com/CuWilliams/GFPriceChecker) (same author, MIT), in
 one commit that names the source: `DocumentScannerView` (changed to return every page),
 `SubstituteScannerView`, `ScannerImageProvider`, `SampleScanImages`, `OCRService.extractText`,
-`ImageStorageService`, `ImageViewer` and `ErrorHandler`.
+`ImageViewer` and `ErrorHandler`. `ImageStorageService` is still to come: Phase 2 copies it, from
+the same source commit, when the library first stores page images.
 
 Known facts that came with them:
 - `VNDocumentCameraViewController` never returns an image in the Simulator, and its `isSupported`
