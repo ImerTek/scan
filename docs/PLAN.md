@@ -1,0 +1,77 @@
+# Scan: plan
+
+Agreed in November 2026, when GFPriceChecker ended and this app was started. It replaces Adobe Scan
+for its owner, whose complaint was constant upselling. The app is free, and it's the first
+ImerTek app.
+
+## Decisions
+
+- **Output:** a searchable PDF. Each page is the scanned image, exactly as the paper looked, with
+  an invisible OCR text layer on top so the text can be searched, selected and copied. The app
+  doesn't rebuild the document as editable Word-style text.
+- **Version 1 features:** a library of past scans with search; sharing and saving to Files; page
+  editing (reorder, rotate, delete, re-crop, add pages); a size and quality choice.
+- **Platform:** iPhone only, iOS 27, native SwiftUI. Free on the App Store, with no ads,
+  accounts or in-app purchases.
+
+## The searchable-PDF writer
+
+This is the code that's genuinely new. For each page:
+1. Draw the page image across the whole PDF page with `UIGraphicsPDFRenderer`. The page size
+   comes from `PageGeometry.pageSize(forImage:paper:)`: the image's longer side is fitted to
+   Letter's longer side.
+2. Run Vision text recognition (`.accurate`). For each recognised line, convert its box from
+   Vision's normalised, bottom-left coordinates to the page's top-left points with
+   `PageGeometry.pageRect(for:on:)`. A rotated page uses `PageGeometry.rotate`.
+3. Draw the line's text with `CGContext.setTextDrawingMode(.invisible)`. Size the font to the
+   box's height, and stretch it sideways with `PageGeometry.horizontalScale` so that it fills the
+   box's width. That way a text selection highlights the printed words.
+
+Since iOS 26, Vision also has `RecognizeDocumentsRequest`, which returns paragraphs, lists and
+tables. It may give a better text layer than line-by-line recognition. Try it in Phase 1 and
+compare the results on real scans.
+
+## Phases
+
+**Phase 1: scan, then a searchable PDF, then share.**
+- Copy from [CuWilliams/GFPriceChecker](https://github.com/CuWilliams/GFPriceChecker) in one
+  commit that names the source: `Views/CaptureFlow/DocumentScannerView.swift` (change it to
+  return every page; today it returns only `imageOfPage(at: 0)`),
+  `SubstituteScannerView.swift`, `ScannerImageProvider.swift`, `SampleScanImages.swift`,
+  `Services/OCRService.swift` (only `extractText(from:)`; leave the price and receipt code
+  behind), `Services/ImageStorageService.swift`, `Utilities/ImageViewer.swift`,
+  `Utilities/ErrorHandler.swift`.
+- Write the PDF writer, and show a share sheet for Files, Mail and AirDrop.
+- Remove the template's `Item` model and list.
+
+**Phase 2: library and search.**
+- A SwiftData `Scan` model: a title (defaults to `ScanNaming.defaultTitle`, editable), the
+  created date, ordered pages (image UUIDs), the recognised text for search, and the quality
+  settings.
+- A list with thumbnails, search over titles and text, and rename and delete. Deleting a scan
+  also deletes its image files.
+- The PDF is generated from the stored pages each time it's shared, so an edit never leaves a
+  stale file behind. File names come from `ScanNaming.pdfFileName`.
+
+**Phase 3: page editing and quality.**
+- Reorder, delete and rotate pages, and add pages by opening the scanner again.
+- Re-crop is a manual rectangle crop. VisionKit returns the page already cropped and straightened,
+  not the original photo.
+- Colour, greyscale, or black and white (Core Image). JPEG presets of Small, Standard and Best,
+  with the estimated size shown before sharing.
+
+**Phase 4: App Store.**
+- An app icon, screenshots and the privacy label ("Data Not Collected").
+- The app's page on imertek.ca goes live: edit `src/_data/apps.json` in ImerTek/imertek.github.io.
+- A short family TestFlight, then submission. "Scan" alone is taken on the store, so list it
+  under a name like "ImerTek Scan". The home-screen name can stay "Scan".
+
+## Verification
+
+- **Automated:** ScanCore's tests cover the coordinate maths, rotation included. An app test
+  builds a PDF from a `SampleScanImages` image, opens it with `PDFKit.PDFDocument`, and checks
+  that `.string` contains the words the sample was drawn with. To prove that test can fail, turn
+  off the text layer and watch it go red.
+- **On the device (owner):** scan a real multi-page letter and a receipt. Open the PDFs in Files
+  and Preview, search for a word, select some text, and check that the highlight lines up with
+  the print. Compare file sizes at each quality setting.

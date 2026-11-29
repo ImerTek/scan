@@ -16,7 +16,8 @@ Collected") or the app's page on imertek.ca needs the owner's decision first.
 **Current Status:** early development (November 2026). The app target is still Apple's template;
 `Packages/ScanCore` holds the page geometry and file naming. The roadmap is Phase 1 (scan to
 searchable PDF to share sheet), Phase 2 (library and search), Phase 3 (page editing and quality),
-Phase 4 (App Store).
+Phase 4 (App Store). The plan, with the reasoning behind it, is
+[`docs/PLAN.md`](docs/PLAN.md); read it before starting a phase.
 
 ## Tech Stack
 
@@ -62,11 +63,18 @@ Known facts that came with them:
 
 ## Testing
 
+**Claude is authorized to build and run the automated tests in this project.** This overrides the
+global "the user runs tests" default. Run them after code changes, and report failures with their
+output. The owner still does anything that needs a camera, real paper or a look at the screens.
+
 - **ScanCore:** `cd Packages/ScanCore && swift test` (Swift Testing, no simulator).
 - **App:** `xcodebuild test -project Scan.xcodeproj -scheme Scan -destination 'platform=iOS Simulator,name=iPhone 18 Pro,OS=27.0' -parallel-testing-enabled NO`.
   Keep `OS=`: only the iOS 27.0 runtime can run a 27.0 app, and its iPhones are the 18 Pro, 18 Pro
   Max, 17, 17e and Air. Without `-parallel-testing-enabled NO` xcodebuild clones a second simulator
   and can fail to boot it. Swift Testing prints no "Test case" lines; grep for `"✘|✔|Test run with|TEST (SUCCEEDED|FAILED)|error:"`.
+- The UI tests take over two minutes, most of it the template's launch-performance test. For
+  routine runs add `-only-testing:ScanTests` and run the full set before a PR. Long runs go in
+  the background with a raised timeout.
 - Swift Testing, not XCTest. Use in-memory SwiftData containers and keep the `ModelContainer`
   alive while its context is in use.
 - Prove a new test can fail: break what it guards, watch it go red, revert.
