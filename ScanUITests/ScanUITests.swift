@@ -10,27 +10,27 @@ import XCTest
 final class ScanUITests: XCTestCase {
 
     override func setUpWithError() throws {
-        // Put setup code here. This method is called before the invocation of each test method in the class.
-
-        // In UI tests it is usually best to stop immediately when a failure occurs.
         continueAfterFailure = false
-
-        // In UI tests it’s important to set the initial state - such as interface orientation - required for your tests before they run. The setUp method is a good place to do this.
     }
 
-    override func tearDownWithError() throws {
-        // Put teardown code here. This method is called after the invocation of each test method in the class.
-    }
-
+    /// Walks the Phase 1 flow in the Simulator: scan a sample, see its pages,
+    /// reach the share button.
     @MainActor
-    func testExample() throws {
-        // UI tests must launch the application that they test.
+    func testScanningASampleOffersThePDFToShare() throws {
         let app = XCUIApplication()
         app.launch()
 
-        // Use XCTAssert and related functions to verify your tests produce the correct results.
-        // XCUIAutomation Documentation
-        // https://developer.apple.com/documentation/xcuiautomation
+        app.buttons["Scan Document"].tap()
+
+        // The Simulator has no document camera, so the substitute scanner offers samples.
+        let sample = app.buttons["Two-Page Letter, Two pages"]
+        XCTAssertTrue(sample.waitForExistence(timeout: 5), "the substitute scanner's samples are missing")
+        sample.tap()
+
+        let share = app.buttons["Share PDF"]
+        XCTAssertTrue(share.waitForExistence(timeout: 60), "the PDF never became ready to share")
+        XCTAssertTrue(app.buttons["Page 1"].exists)
+        XCTAssertTrue(app.buttons["Page 2"].exists)
     }
 
     @MainActor
