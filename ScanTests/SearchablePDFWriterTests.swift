@@ -16,10 +16,10 @@ import UIKit
 @Suite("Searchable PDF writer", .serialized)
 struct SearchablePDFWriterTests {
 
-    private func scannedPages(_ images: [UIImage]) async throws -> [ScannedPage] {
+    private func scannedPages(_ images: [UIImage], using engine: OCRService.Engine = .lines) async throws -> [ScannedPage] {
         var pages: [ScannedPage] = []
         for image in images {
-            pages.append(ScannedPage(image: image, lines: try await OCRService.extractText(from: image)))
+            pages.append(ScannedPage(image: image, lines: try await OCRService.extractText(from: image, using: engine)))
         }
         return pages
     }
@@ -92,5 +92,21 @@ struct SearchablePDFWriterTests {
         #expect(abs(highlighted.midY - expected.midY) < 6, "highlight \(highlighted) vs print \(expected)")
         #expect(abs(highlighted.width - expected.width) < expected.width * 0.1,
                 "highlight \(highlighted) should span the printed line \(expected)")
+    }
+
+    /// Both engines feed the same writer. Which gives the better text layer is
+    /// judged on real scans; this only checks that either one works, and
+    /// prints the two side by side.
+    @Test("Either recognition engine gives a searchable PDF", arguments: OCRService.Engine.allCases)
+    func eitherEngineWorks(engine: OCRService.Engine) async throws {
+        let images = SampleScanImages.letterPages(SampleScanImages.libraryLetter)
+        let scanned = try await scannedPages(images, using: engine)
+        let pdf = try #require(PDFDocument(data: SearchablePDFWriter.pdfData(for: scanned)))
+        let text = pdf.string ?? ""
+
+        print("🔎 \(engine.title): \(scanned.map(\.lines.count)) lines per page")
+        for word in ["Fernhollow", "renewal", "Thursday", "lantern", "volunteers"] {
+            #expect(text.contains(word), "\(engine.title) lost \"\(word)\":\n\(text)")
+        }
     }
 }

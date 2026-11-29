@@ -22,6 +22,16 @@ struct ContentView: View {
                         Button("New Scan", systemImage: "doc.viewfinder", action: startNewScan)
                             .disabled(session.isWorking)
                     }
+                    #if DEBUG
+                    ToolbarItem(placement: .secondaryAction) {
+                        Picker("Text Recognition", selection: $session.engine) {
+                            ForEach(OCRService.Engine.allCases) { engine in
+                                Text(engine.title).tag(engine)
+                            }
+                        }
+                        .disabled(session.isWorking)
+                    }
+                    #endif
                 }
         }
         .sheet(isPresented: $isShowingScanner) {
