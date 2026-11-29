@@ -31,4 +31,20 @@ import Testing
         let name = ScanNaming.pdfFileName(for: String(repeating: "a", count: 200))
         #expect(name.count == 80 + ".pdf".count)
     }
+
+    @Test func cleanedTitleCollapsesWhitespace() {
+        #expect(ScanNaming.cleanedTitle("  Hydro\n bill  ") == "Hydro bill")
+        #expect(ScanNaming.cleanedTitle("Tax letter") == "Tax letter")
+    }
+
+    @Test func blankTitleIsRefused() {
+        #expect(ScanNaming.cleanedTitle("") == nil)
+        #expect(ScanNaming.cleanedTitle(" \n\t ") == nil)
+    }
+
+    @Test func recognizedLineSurvivesEncoding() throws {
+        let line = RecognizedLine(text: "Fernhollow", box: NormalizedBox(x: 0.1, y: 0.85, width: 0.4, height: 0.03))
+        let data = try JSONEncoder().encode([line])
+        #expect(try JSONDecoder().decode([RecognizedLine].self, from: data) == [line])
+    }
 }
