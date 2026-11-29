@@ -46,7 +46,8 @@ Phase 1 tried both Vision requests on real scans: the line-by-line `VNRecognizeT
 
 **Phase 2: library and search.**
 - Copy `Services/ImageStorageService.swift` from GFPriceChecker, from the same commit as Phase 1
-  (`502ee12`), and name the source in the commit. It stores each page image, and a thumbnail, under a UUID.
+  (`502ee12`), and name the source in the commit. It stores each page image, and a thumbnail,
+  under a UUID.
 - A SwiftData `Scan` model: a title (defaults to `ScanNaming.defaultTitle`, editable), the
   created date, ordered pages (image UUIDs), the recognised text for search, and the quality
   settings.
