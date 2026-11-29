@@ -13,10 +13,11 @@ binding: no ads, accounts, tracking or analytics; everything stays on the device
 offline; one job, no upsells. Anything that would change the App Store privacy label ("Data Not
 Collected") or the app's page on imertek.ca needs the owner's decision first.
 
-**Current Status:** early development (November 2026). The app target is still Apple's template;
-`Packages/ScanCore` holds the page geometry and file naming. The roadmap is Phase 1 (scan to
-searchable PDF to share sheet), Phase 2 (library and search), Phase 3 (page editing and quality),
-Phase 4 (App Store). The plan, with the reasoning behind it, is
+**Current Status:** Phase 1 done (November 2026): scan any number of pages, make a searchable PDF,
+share it. One scan at a time, nothing kept yet. Text is read with Vision's
+`RecognizeDocumentsRequest`. `Packages/ScanCore` holds the page geometry and file naming. The
+roadmap is Phase 1 (scan to searchable PDF to share sheet), Phase 2 (library and search), Phase 3
+(page editing and quality), Phase 4 (App Store). The plan, with the reasoning behind it, is
 [`docs/PLAN.md`](docs/PLAN.md); read it before starting a phase.
 
 ## Tech Stack

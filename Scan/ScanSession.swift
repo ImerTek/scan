@@ -32,10 +32,6 @@ final class ScanSession {
 
     private(set) var state: State = .empty
 
-    /// How the next scan's text is read. Release builds always use `.lines`;
-    /// Debug builds can switch, to compare the two on real scans.
-    var engine: OCRService.Engine = .lines
-
     /// The folder holding the current PDF, removed when the scan is replaced.
     private var folder: URL?
 
@@ -53,7 +49,7 @@ final class ScanSession {
             var pages: [ScannedPage] = []
             for (index, image) in images.enumerated() {
                 state = .reading(page: index + 1, of: images.count)
-                let lines = try await OCRService.extractText(from: image, using: engine)
+                let lines = try await OCRService.extractText(from: image)
                 pages.append(ScannedPage(image: image, lines: lines))
             }
 
