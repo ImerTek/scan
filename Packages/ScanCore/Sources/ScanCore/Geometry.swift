@@ -109,6 +109,16 @@ public enum PageGeometry {
         return PageSize(width: image.width * scale, height: image.height * scale)
     }
 
+    /// The font size at which a line of invisible text is as tall as the box it stands for.
+    ///
+    /// `heightPerPoint` is the font's ascender-to-descender height at a size of 1 point,
+    /// about 1.15 for Helvetica. Returns 0 when there is nothing sensible to size, and the
+    /// writer skips such a line.
+    public static func fontSize(forLineHeight lineHeight: Double, heightPerPoint: Double) -> Double {
+        guard lineHeight > 0, heightPerPoint > 0 else { return 0 }
+        return lineHeight / heightPerPoint
+    }
+
     /// How much to stretch invisible text sideways so it spans the line it stands for.
     ///
     /// `measuredWidth` is the text's natural width at the font size chosen for the line's

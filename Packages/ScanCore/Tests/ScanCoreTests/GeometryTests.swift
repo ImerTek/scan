@@ -83,4 +83,14 @@ import Testing
         #expect(PageGeometry.horizontalScale(measuredWidth: 50, targetWidth: 100) == 2)
         #expect(PageGeometry.horizontalScale(measuredWidth: 0, targetWidth: 100) == 1)
     }
+
+    @Test func fontSizeMakesTheFontAsTallAsTheLine() {
+        // A font 1.25 points tall per point of size fills a 25-point line at size 20.
+        #expect(PageGeometry.fontSize(forLineHeight: 25, heightPerPoint: 1.25) == 20)
+    }
+
+    @Test func fontSizeIsZeroWhenThereIsNothingToSize() {
+        #expect(PageGeometry.fontSize(forLineHeight: 0, heightPerPoint: 1.2) == 0)
+        #expect(PageGeometry.fontSize(forLineHeight: 12, heightPerPoint: 0) == 0)
+    }
 }
