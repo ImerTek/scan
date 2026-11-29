@@ -8,9 +8,9 @@
 //  gone; the folder lives in Application Support rather than Documents and
 //  can be swapped for a temporary one in tests. It now runs off the main
 //  actor, throws instead of returning nil, saves at a higher JPEG quality
-//  (the stored page is the original every PDF is made from), and thumbnails
-//  with preparingThumbnail. The storage-size and clear-all helpers were left
-//  behind, unused.
+//  (the stored page is the original every PDF is made from), and sizes the
+//  thumbnail in pixels at 1×. The storage-size and clear-all helpers were
+//  left behind, unused.
 //
 
 import Foundation
@@ -82,12 +82,7 @@ nonisolated struct ImageStorageService: Sendable {
         try fullImageData.write(to: imageURL(uuid: uuid), options: .atomic)
 
         // A missing thumbnail only costs a blank tile, so it doesn't fail the save.
-        let longest = max(image.size.width * image.scale, image.size.height * image.scale)
-        let factor = min(1, thumbnailMaxPixels / max(longest, 1))
-        let thumbnailSize = CGSize(width: image.size.width * image.scale * factor,
-                                   height: image.size.height * image.scale * factor)
-        if let thumbnail = await image.byPreparingThumbnail(ofSize: thumbnailSize),
-           let thumbnailData = thumbnail.jpegData(compressionQuality: compressionQuality) {
+        if let thumbnailData = createThumbnail(from: image).jpegData(compressionQuality: compressionQuality) {
             try? thumbnailData.write(to: thumbnailURL(uuid: uuid), options: .atomic)
         }
 
@@ -143,5 +138,25 @@ nonisolated struct ImageStorageService: Sendable {
 
     private func thumbnailURL(uuid: String) -> URL {
         directory.appending(path: "\(uuid)_thumb.jpg")
+    }
+
+    /// Creates a thumbnail from an image
+    ///
+    /// Drawn at 1×, so its size is in pixels whatever the source's scale, and
+    /// upright, since drawing applies the source's orientation.
+    ///
+    /// - Parameter image: The source image
+    /// - Returns: Thumbnail whose longer side is at most `thumbnailMaxPixels`
+    private func createThumbnail(from image: UIImage) -> UIImage {
+        let pixels = CGSize(width: image.size.width * image.scale, height: image.size.height * image.scale)
+        let factor = min(1, thumbnailMaxPixels / max(pixels.width, pixels.height, 1))
+        let thumbnailSize = CGSize(width: (pixels.width * factor).rounded(), height: (pixels.height * factor).rounded())
+
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let renderer = UIGraphicsImageRenderer(size: thumbnailSize, format: format)
+        return renderer.image { _ in
+            image.draw(in: CGRect(origin: .zero, size: thumbnailSize))
+        }
     }
 }

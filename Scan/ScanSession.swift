@@ -5,45 +5,42 @@
 
 import Foundation
 import Observation
-import ScanCore
 import UIKit
 
-/// The scan on screen: reads the text on each page, writes the searchable PDF,
-/// and keeps it ready to share.
-///
-/// Phase 1 holds a single scan, kept only until the next one replaces it. The
-/// PDF waits in a folder of its own in the temporary directory, so the share
-/// sheet can hand it out under the scan's title.
+/// A scan on its way into the library: reads the text on each page, then
+/// saves the pages and their text as a new `Scan`.
 @Observable
 final class ScanSession {
 
-    struct Result {
-        let title: String
-        let pages: [UIImage]
-        let pdfURL: URL
-    }
-
     enum State {
-        case empty
+        case idle
         case reading(page: Int, of: Int)
-        case ready(Result)
+        case saving
         case failed(String)
     }
 
-    private(set) var state: State = .empty
-
-    /// The folder holding the current PDF, removed when the scan is replaced.
-    private var folder: URL?
+    private(set) var state: State = .idle
 
     var isWorking: Bool {
-        if case .reading = state { return true }
-        return false
+        switch state {
+        case .reading, .saving: return true
+        case .idle, .failed: return false
+        }
     }
 
-    /// Replaces the current scan with `images`, read and written as a searchable PDF.
-    func process(_ images: [UIImage], scannedAt date: Date = .now) async {
-        guard !images.isEmpty else { return }
-        discard()
+    /// The message to show when the last scan couldn't be saved.
+    var failureMessage: String? {
+        if case .failed(let message) = state { return message }
+        return nil
+    }
+
+    /// Reads `images` and saves them to `library` as a new scan.
+    ///
+    /// - Returns: The new scan, or nil if it failed, in which case `state`
+    ///   holds the message and nothing was saved
+    @discardableResult
+    func process(_ images: [UIImage], into library: ScanLibrary, scannedAt date: Date = .now) async -> Scan? {
+        guard !images.isEmpty, !isWorking else { return nil }
 
         do {
             var pages: [ScannedPage] = []
@@ -53,37 +50,19 @@ final class ScanSession {
                 pages.append(ScannedPage(image: image, lines: lines))
             }
 
-            let title = ScanNaming.defaultTitle(for: date)
-            let data = await Self.render(pages)
-
-            let folder = FileManager.default.temporaryDirectory
-                .appending(path: UUID().uuidString, directoryHint: .isDirectory)
-            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-            self.folder = folder
-
-            let url = folder.appending(path: ScanNaming.pdfFileName(for: title))
-            try data.write(to: url, options: .atomic)
-
-            state = .ready(Result(title: title, pages: images, pdfURL: url))
+            state = .saving
+            let scan = try await library.add(pages, scannedAt: date)
+            state = .idle
+            return scan
         } catch {
-            ErrorHandler.shared.log(error, context: "Making the PDF")
+            ErrorHandler.shared.log(error, context: "Saving the scan")
             state = .failed(ErrorHandler.shared.userMessage(for: error))
+            return nil
         }
     }
 
-    /// Drops the current scan and its PDF.
-    func discard() {
-        if let folder {
-            try? FileManager.default.removeItem(at: folder)
-        }
-        folder = nil
-        state = .empty
-    }
-
-    /// Drawing every page into the PDF takes a moment for a long scan, so it
-    /// runs off the main actor.
-    @concurrent
-    private nonisolated static func render(_ pages: [ScannedPage]) async -> Data {
-        SearchablePDFWriter.pdfData(for: pages)
+    /// Clears a failure once its message has been seen.
+    func dismissFailure() {
+        if case .failed = state { state = .idle }
     }
 }

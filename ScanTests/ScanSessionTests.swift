@@ -4,7 +4,8 @@
 //
 
 import Foundation
-import PDFKit
+import ScanCore
+import SwiftData
 import Testing
 import UIKit
 @testable import Scan
@@ -15,66 +16,43 @@ struct ScanSessionTests {
 
     private static let scannedAt = Date(timeIntervalSince1970: 1_795_000_000)
 
-    @Test("A scan ends ready to share, as a searchable PDF named after its title")
-    func scanBecomesASharablePDF() async throws {
+    @Test("A scan is read and saved to the library with its pages and text")
+    func scanIsSaved() async throws {
+        let test = try TestLibrary()
         let session = ScanSession()
         let pages = SampleScanImages.letterPages(SampleScanImages.libraryLetter)
 
-        await session.process(pages, scannedAt: Self.scannedAt)
+        let scan = try #require(await session.process(pages, into: test.library, scannedAt: Self.scannedAt),
+                                "no scan saved: \(session.state)")
 
-        guard case .ready(let result) = session.state else {
-            Issue.record("expected a ready scan, got \(session.state)")
+        guard case .idle = session.state else {
+            Issue.record("expected the session to be idle, got \(session.state)")
             return
         }
-        #expect(result.pages.count == 2)
-        #expect(result.title.hasPrefix("Scan "))
-        #expect(result.pdfURL.lastPathComponent == "\(result.title).pdf")
-
-        let pdf = try #require(PDFDocument(url: result.pdfURL), "no PDF at \(result.pdfURL.path)")
-        #expect(pdf.pageCount == 2)
-        #expect(pdf.string?.contains("lantern") == true)
-
-        session.discard()
+        #expect(try test.scans().map(\.persistentModelID) == [scan.persistentModelID])
+        #expect(scan.title.hasPrefix("Scan "))
+        #expect(scan.createdAt == Self.scannedAt)
+        #expect(scan.pages.count == 2)
+        #expect(scan.recognizedText.contains("renewal") && scan.recognizedText.contains("lantern"))
+        #expect(scan.pages[0].lines.contains { $0.text.contains("Fernhollow") }, "page 1 lost its lines")
+        #expect(test.storedFiles().count == 4, "expected an image and a thumbnail per page: \(test.storedFiles())")
     }
 
-    @Test("A new scan replaces the old one and removes its PDF")
-    func newScanReplacesTheOld() async throws {
+    @Test("An unreadable page reports an error and saves nothing")
+    func unreadablePageFails() async throws {
+        let test = try TestLibrary()
         let session = ScanSession()
-        await session.process([SampleScanImages.receipt(SampleScanImages.cornerPantryReceipt)],
-                              scannedAt: Self.scannedAt)
-        guard case .ready(let first) = session.state else {
-            Issue.record("expected a ready scan, got \(session.state)")
-            return
-        }
-
-        await session.process([SampleScanImages.letterPage(SampleScanImages.libraryLetter, page: 0)],
-                              scannedAt: Self.scannedAt)
-        guard case .ready(let second) = session.state else {
-            Issue.record("expected a ready scan, got \(session.state)")
-            return
-        }
-
-        #expect(!FileManager.default.fileExists(atPath: first.pdfURL.path), "the replaced scan's PDF is left behind")
-        #expect(FileManager.default.fileExists(atPath: second.pdfURL.path))
-
-        session.discard()
-        #expect(!FileManager.default.fileExists(atPath: second.pdfURL.path), "discard leaves the PDF behind")
-        guard case .empty = session.state else {
-            Issue.record("expected an empty session after discard, got \(session.state)")
-            return
-        }
-    }
-
-    @Test("An unreadable page reports an error instead of a PDF")
-    func unreadablePageFails() async {
-        let session = ScanSession()
+        let good = SampleScanImages.receipt(SampleScanImages.cornerPantryReceipt)
         // A UIImage with no bitmap behind it, which Vision cannot read.
-        await session.process([UIImage()], scannedAt: Self.scannedAt)
+        let scan = await session.process([good, UIImage()], into: test.library, scannedAt: Self.scannedAt)
 
-        guard case .failed(let message) = session.state else {
-            Issue.record("expected a failure, got \(session.state)")
-            return
-        }
+        #expect(scan == nil)
+        let message = try #require(session.failureMessage, "expected a failure, got \(session.state)")
         #expect(message.contains("invalid"), "unexpected message: \(message)")
+        #expect(try test.scans().isEmpty)
+        #expect(test.storedFiles().isEmpty, "files left behind: \(test.storedFiles())")
+
+        session.dismissFailure()
+        #expect(session.failureMessage == nil)
     }
 }

@@ -13,9 +13,12 @@ binding: no ads, accounts, tracking or analytics; everything stays on the device
 offline; one job, no upsells. Anything that would change the App Store privacy label ("Data Not
 Collected") or the app's page on imertek.ca needs the owner's decision first.
 
-**Current Status:** Phase 1 done (November 2026): scan any number of pages, make a searchable PDF,
-share it. One scan at a time, nothing kept yet. Text is read with Vision's
-`RecognizeDocumentsRequest`. `Packages/ScanCore` holds the page geometry and file naming. The
+**Current Status:** Phase 2 in progress (November 2026). Phase 1 made a searchable PDF from any
+number of pages; Phase 2 keeps scans in a library. A SwiftData `Scan` holds the title, date and
+ordered pages; each page keeps its image UUID (files in `ImageStorageService`, Application
+Support) and its recognised lines, so `ScanPDF` redraws the PDF from the stored pages whenever it's
+shared. Search covers titles and text. Text is read with Vision's `RecognizeDocumentsRequest`.
+`Packages/ScanCore` holds the page geometry and file naming. The
 roadmap is Phase 1 (scan to searchable PDF to share sheet), Phase 2 (library and search), Phase 3
 (page editing and quality), Phase 4 (App Store). The plan, with the reasoning behind it, is
 [`docs/PLAN.md`](docs/PLAN.md); read it before starting a phase.
@@ -53,8 +56,11 @@ Phase 1 copies proven pieces from the archived
 [CuWilliams/GFPriceChecker](https://github.com/CuWilliams/GFPriceChecker) (same author, MIT), in
 one commit that names the source: `DocumentScannerView` (changed to return every page),
 `SubstituteScannerView`, `ScannerImageProvider`, `SampleScanImages`, `OCRService.extractText`,
-`ImageViewer` and `ErrorHandler`. `ImageStorageService` is still to come: Phase 2 copies it, from
-the same source commit, when the library first stores page images.
+`ImageViewer` and `ErrorHandler`. Phase 2 copied `ImageStorageService` from the same source
+commit (`502ee12`), adapted to one folder of pages that tests can point at a temporary folder.
+
+UI tests launch the app with `-temporaryLibrary` (DEBUG only), which gives it an in-memory
+library and a temporary page folder, so each run starts empty.
 
 Known facts that came with them:
 - `VNDocumentCameraViewController` never returns an image in the Simulator, and its `isSupported`

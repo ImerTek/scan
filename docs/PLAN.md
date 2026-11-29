@@ -49,8 +49,10 @@ Phase 1 tried both Vision requests on real scans: the line-by-line `VNRecognizeT
   (`502ee12`), and name the source in the commit. It stores each page image, and a thumbnail,
   under a UUID.
 - A SwiftData `Scan` model: a title (defaults to `ScanNaming.defaultTitle`, editable), the
-  created date, ordered pages (image UUIDs), the recognised text for search, and the quality
-  settings.
+  created date, ordered pages, and the recognised text for search. Each page keeps its image UUID
+  and the lines recognised on it, boxes included, so the PDF's text layer can be redrawn without
+  reading the page again. The quality settings join the model in Phase 3, which is the first
+  phase to use them.
 - A list with thumbnails, search over titles and text, and rename and delete. Deleting a scan
   also deletes its image files.
 - The PDF is generated from the stored pages each time it's shared, so an edit never leaves a
@@ -61,7 +63,8 @@ Phase 1 tried both Vision requests on real scans: the line-by-line `VNRecognizeT
 - Re-crop is a manual rectangle crop. VisionKit returns the page already cropped and straightened,
   not the original photo.
 - Colour, greyscale, or black and white (Core Image). JPEG presets of Small, Standard and Best,
-  with the estimated size shown before sharing.
+  with the estimated size shown before sharing. These settings are stored on the `Scan` and
+  applied when the PDF is drawn; the stored page stays the high-quality original.
 
 **Phase 4: App Store.**
 - An app icon, screenshots and the privacy label ("Data Not Collected").
