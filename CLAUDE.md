@@ -13,7 +13,7 @@ binding: no ads, accounts, tracking or analytics; everything stays on the device
 offline; one job, no upsells. Anything that would change the App Store privacy label ("Data Not
 Collected") or the app's page on imertek.ca needs the owner's decision first.
 
-**Current Status:** Phase 2 in progress (November 2026). Phase 1 made a searchable PDF from any
+**Current Status:** Phase 2 complete (November 2026); Phase 3 is next. Phase 1 made a searchable PDF from any
 number of pages; Phase 2 keeps scans in a library. A SwiftData `Scan` holds the title, date and
 ordered pages; each page keeps its image UUID (files in `ImageStorageService`, Application
 Support) and its recognised lines, so `ScanPDF` redraws the PDF from the stored pages whenever it's
