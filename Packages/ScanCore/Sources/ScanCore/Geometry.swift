@@ -28,7 +28,7 @@ public struct PageRect: Sendable, Hashable {
 }
 
 /// A box as Vision reports it: each value 0...1 of the image, origin at the **bottom-left**.
-public struct NormalizedBox: Sendable, Hashable {
+public struct NormalizedBox: Sendable, Hashable, Codable {
     public var x: Double
     public var y: Double
     public var width: Double

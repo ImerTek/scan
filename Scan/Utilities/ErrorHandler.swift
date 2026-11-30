@@ -32,7 +32,7 @@ final class ErrorHandler {
         var errorDescription: String? {
             switch self {
             case .exportInsufficientStorage:
-                return "Not enough storage space to make the PDF"
+                return "Not enough storage space to save the scan"
             case .fileAccessDenied:
                 return "Cannot access file. Please check permissions."
             }

@@ -17,6 +17,14 @@ public enum ScanNaming {
         )
     }
 
+    /// A title the user typed, tidied for keeping: whitespace and line breaks collapse to
+    /// single spaces and the ends are trimmed. Returns nil when nothing is left, so a rename
+    /// to a blank title can be refused and the old title kept.
+    public static func cleanedTitle(_ input: String) -> String? {
+        let cleaned = input.split(whereSeparator: { $0.isWhitespace }).joined(separator: " ")
+        return cleaned.isEmpty ? nil : cleaned
+    }
+
     /// A safe file name for a scan's PDF: characters the file system or other apps object
     /// to are replaced, whitespace is collapsed, and the length is capped.
     public static func pdfFileName(for title: String, maxLength: Int = 80) -> String {
