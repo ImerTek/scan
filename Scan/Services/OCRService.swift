@@ -77,23 +77,3 @@ enum OCRError: LocalizedError {
         }
     }
 }
-
-// MARK: - Orientation
-
-private extension CGImagePropertyOrientation {
-    /// The ImageIO orientation that matches a UIKit one. The two enums name the
-    /// same eight orientations with different raw values.
-    nonisolated init(_ orientation: UIImage.Orientation) {
-        switch orientation {
-        case .up: self = .up
-        case .down: self = .down
-        case .left: self = .left
-        case .right: self = .right
-        case .upMirrored: self = .upMirrored
-        case .downMirrored: self = .downMirrored
-        case .leftMirrored: self = .leftMirrored
-        case .rightMirrored: self = .rightMirrored
-        @unknown default: self = .up
-        }
-    }
-}

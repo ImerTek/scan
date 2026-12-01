@@ -65,6 +65,13 @@ Phase 1 tried both Vision requests on real scans: the line-by-line `VNRecognizeT
 - Colour, greyscale, or black and white (Core Image). JPEG presets of Small, Standard and Best,
   with the estimated size shown before sharing. These settings are stored on the `Scan` and
   applied when the PDF is drawn; the stored page stays the high-quality original.
+- As built: each page stores its turn and crop. The crop is a normalized rectangle on the
+  upright original, applied before the turn. The text layer is moved with the page
+  (`PageEdits.lines` in ScanCore), so the page is never read again; a line whose centre falls
+  outside the crop is dropped. `PageRenderer` draws every page the user sees, in thumbnails, in
+  the page viewer and in the PDF, so what they see is what they share. Black and white uses an
+  adaptive threshold against a blurred copy of the page, so a shadowed corner stays white. The
+  size estimate builds the PDF from up to three sampled pages and scales up.
 
 **Phase 4: App Store.**
 - An app icon, screenshots and the privacy label ("Data Not Collected").

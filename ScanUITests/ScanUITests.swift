@@ -58,6 +58,41 @@ final class ScanUITests: XCTestCase {
                       || !row.exists, "a search that matches nothing still shows the scan")
     }
 
+    /// Edits a scan's pages: turns one, deletes another, and leaves edit mode
+    /// with one page left.
+    @MainActor
+    func testEditingPages() throws {
+        let app = launchWithEmptyLibrary()
+
+        app.buttons["Scan Document"].tap()
+        let sample = app.buttons["Two-Page Letter, Two pages"]
+        XCTAssertTrue(sample.waitForExistence(timeout: 5), "the substitute scanner's samples are missing")
+        sample.tap()
+        XCTAssertTrue(app.buttons["Share PDF"].waitForExistence(timeout: 60), "the scan never opened")
+
+        app.buttons["Edit"].tap()
+        let rotate = app.buttons["Rotate Right"].firstMatch
+        XCTAssertTrue(rotate.waitForExistence(timeout: 5), "edit mode shows no page controls")
+        XCTAssertFalse(app.buttons["Share PDF"].exists, "sharing should wait until editing is done")
+        rotate.tap()
+
+        let secondPage = app.cells.containing(.staticText, identifier: "Page 2").firstMatch
+        XCTAssertTrue(secondPage.exists)
+        // The edit-mode minus control isn't an accessibility element, so tap
+        // where it sits, at the row's leading edge.
+        secondPage.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.5)).tap()
+        let delete = app.buttons["Delete"].firstMatch
+        XCTAssertTrue(delete.waitForExistence(timeout: 5), "no delete button for page 2")
+        delete.tap()
+        XCTAssertFalse(app.staticTexts["Page 2"].waitForExistence(timeout: 2))
+        XCTAssertTrue(app.staticTexts["A scan keeps at least one page. To remove it, delete the scan."].exists)
+
+        app.buttons["Done"].tap()
+        XCTAssertTrue(app.buttons["Share PDF"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Page 1"].exists)
+        XCTAssertFalse(app.buttons["Page 2"].exists)
+    }
+
     @MainActor
     func testLaunchPerformance() throws {
         // This measures how long it takes to launch your application.

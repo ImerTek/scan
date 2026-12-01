@@ -42,8 +42,21 @@ public struct NormalizedBox: Sendable, Hashable, Codable {
     }
 }
 
+public extension NormalizedBox {
+    /// The whole image.
+    static let whole = NormalizedBox(x: 0, y: 0, width: 1, height: 1)
+
+    /// The same box measured from the other vertical edge: bottom-left to top-left, or back.
+    var flippedVertically: NormalizedBox {
+        NormalizedBox(x: x, y: 1 - y - height, width: width, height: height)
+    }
+
+    var midX: Double { x + width / 2 }
+    var midY: Double { y + height / 2 }
+}
+
 /// A page turned by a whole number of quarter turns, clockwise as the user sees it.
-public enum QuarterTurn: Int, Sendable, CaseIterable {
+public enum QuarterTurn: Int, Sendable, CaseIterable, Codable {
     case none = 0
     case clockwise = 1
     case half = 2
@@ -52,6 +65,16 @@ public enum QuarterTurn: Int, Sendable, CaseIterable {
     /// The result of turning this far, then one more quarter turn clockwise.
     public var turnedClockwise: QuarterTurn {
         QuarterTurn(rawValue: (rawValue + 1) % 4)!
+    }
+
+    /// The result of turning this far, then one more quarter turn counter-clockwise.
+    public var turnedCounterClockwise: QuarterTurn {
+        QuarterTurn(rawValue: (rawValue + 3) % 4)!
+    }
+
+    /// The turn that undoes this one.
+    public var inverse: QuarterTurn {
+        QuarterTurn(rawValue: (4 - rawValue) % 4)!
     }
 
     /// Whether this turn swaps a page's width and height.
