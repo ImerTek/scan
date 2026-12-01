@@ -56,18 +56,7 @@ struct LibraryView: View {
                 }
             }
         }
-        .alert(
-            "Couldn't Save the Scan",
-            isPresented: Binding(
-                get: { session.failureMessage != nil },
-                set: { if !$0 { session.dismissFailure() } }
-            ),
-            presenting: session.failureMessage
-        ) { _ in
-            Button("OK", role: .cancel) {}
-        } message: { message in
-            Text(message)
-        }
+        .scanFailureAlert(for: session)
     }
 }
 
@@ -135,7 +124,7 @@ private struct ScanRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            PageThumbnail(imageID: scan.pages.first?.imageID)
+            PageThumbnail(page: scan.pages.first, color: scan.color)
                 .frame(width: 44, height: 56)
 
             VStack(alignment: .leading, spacing: 2) {
@@ -148,33 +137,6 @@ private struct ScanRow: View {
             }
         }
         .accessibilityElement(children: .combine)
-    }
-}
-
-/// Covers the library while a new scan is read and saved.
-private struct ProgressOverlay: View {
-    let state: ScanSession.State
-
-    var body: some View {
-        ProgressView {
-            Text(message)
-        }
-        .padding(24)
-        .background(.regularMaterial, in: .rect(cornerRadius: 16))
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(.black.opacity(0.15))
-        .ignoresSafeArea()
-    }
-
-    private var message: String {
-        switch state {
-        case .reading(let page, let total):
-            total == 1 ? "Reading the page…" : "Reading page \(page) of \(total)…"
-        case .saving:
-            "Saving…"
-        case .idle, .failed:
-            ""
-        }
     }
 }
 

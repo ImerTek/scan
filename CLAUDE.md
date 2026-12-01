@@ -13,12 +13,18 @@ binding: no ads, accounts, tracking or analytics; everything stays on the device
 offline; one job, no upsells. Anything that would change the App Store privacy label ("Data Not
 Collected") or the app's page on imertek.ca needs the owner's decision first.
 
-**Current Status:** Phase 2 complete (November 2026); Phase 3 is next. Phase 1 made a searchable PDF from any
+**Current Status:** Phase 3 complete (November 2026); Phase 4 is next. Phase 1 made a searchable PDF from any
 number of pages; Phase 2 keeps scans in a library. A SwiftData `Scan` holds the title, date and
 ordered pages; each page keeps its image UUID (files in `ImageStorageService`, Application
 Support) and its recognised lines, so `ScanPDF` redraws the PDF from the stored pages whenever it's
 shared. Search covers titles and text. Text is read with Vision's `RecognizeDocumentsRequest`.
-`Packages/ScanCore` holds the page geometry and file naming. The
+Phase 3 added page editing (reorder, delete, rotate, crop, add pages) and output settings (colour,
+greyscale, black and white; Small, Standard and Best), all stored as edits and applied by
+`PageRenderer` when a page is drawn, so the stored image stays the original. The `Scan` stores
+its settings as raw strings behind computed properties: a stored enum property reverted to its
+default on save. `ScanPage` decodes `turn` and `crop` with `decodeIfPresent` so Phase 2 libraries
+still open; `LibraryMigrationTests` guards that.
+`Packages/ScanCore` holds the page geometry, page edits, quality presets and file naming. The
 roadmap is Phase 1 (scan to searchable PDF to share sheet), Phase 2 (library and search), Phase 3
 (page editing and quality), Phase 4 (App Store). The plan, with the reasoning behind it, is
 [`docs/PLAN.md`](docs/PLAN.md); read it before starting a phase.
@@ -41,7 +47,8 @@ roadmap is Phase 1 (scan to searchable PDF to share sheet), Phase 2 (library and
 `Packages/ScanCore` is a local Swift package (swift-tools 6.0, iOS 18 / macOS 15) linked to the
 Scan target. It holds the logic that can be tested without a simulator: mapping Vision's
 normalised, bottom-left text boxes to top-left PDF page points; page rotation; page size; scan
-titles and PDF file names.
+titles and PDF file names; moving the text with a crop or turn, and the crop handles; the quality
+presets and the size estimate.
 
 - **ScanCore imports Foundation only.** No SwiftUI, UIKit, SwiftData, Vision, PDFKit or
   CoreGraphics. The app maps framework types to ScanCore's at the edge.
@@ -86,6 +93,8 @@ output. The owner still does anything that needs a camera, real paper or a look 
 - Swift Testing, not XCTest. Use in-memory SwiftData containers and keep the `ModelContainer`
   alive while its context is in use.
 - Prove a new test can fail: break what it guards, watch it go red, revert.
+- In a `List` in edit mode, the red minus control isn't an accessibility element and swiping
+  does nothing; UI tests tap the row's leading edge by coordinate (`testEditingPages`).
 - The searchable-PDF test builds a PDF from a sample image and checks `PDFDocument.string`
   contains the sample's words.
 - The owner does the device testing: real scans, then searching and selecting text in Files and

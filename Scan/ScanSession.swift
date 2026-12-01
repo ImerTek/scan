@@ -7,8 +7,8 @@ import Foundation
 import Observation
 import UIKit
 
-/// A scan on its way into the library: reads the text on each page, then
-/// saves the pages and their text as a new `Scan`.
+/// Pages on their way into the library: reads the text on each page, then
+/// saves the pages and their text as a new `Scan`, or adds them to one.
 @Observable
 final class ScanSession {
 
@@ -40,6 +40,24 @@ final class ScanSession {
     ///   holds the message and nothing was saved
     @discardableResult
     func process(_ images: [UIImage], into library: ScanLibrary, scannedAt date: Date = .now) async -> Scan? {
+        await run(images) { pages in
+            try await library.add(pages, scannedAt: date)
+        }
+    }
+
+    /// Reads `images` and adds them to the end of `scan`.
+    ///
+    /// - Returns: Whether the pages were added. If not, `state` holds the
+    ///   message and the scan is unchanged
+    @discardableResult
+    func addPages(_ images: [UIImage], to scan: Scan, in library: ScanLibrary) async -> Bool {
+        await run(images) { pages in
+            try await library.append(pages, to: scan)
+        } != nil
+    }
+
+    /// Reads each image, then hands the pages to `save`.
+    private func run<Result>(_ images: [UIImage], save: ([ScannedPage]) async throws -> Result) async -> Result? {
         guard !images.isEmpty, !isWorking else { return nil }
 
         do {
@@ -51,9 +69,9 @@ final class ScanSession {
             }
 
             state = .saving
-            let scan = try await library.add(pages, scannedAt: date)
+            let result = try await save(pages)
             state = .idle
-            return scan
+            return result
         } catch {
             ErrorHandler.shared.log(error, context: "Saving the scan")
             state = .failed(ErrorHandler.shared.userMessage(for: error))
