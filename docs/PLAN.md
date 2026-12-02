@@ -74,10 +74,14 @@ Phase 1 tried both Vision requests on real scans: the line-by-line `VNRecognizeT
   size estimate builds the PDF from up to three sampled pages and scales up.
 
 **Phase 4: App Store.**
-- An app icon, screenshots and the privacy label ("Data Not Collected").
+- An app icon, screenshots and the privacy label: "Data Not Collected" (confirmed by the owner,
+  December 2026). The app sends nothing anywhere, so the label must stay true of every release.
 - The app's page on imertek.ca goes live: edit `src/_data/apps.json` in ImerTek/imertek.github.io.
-- A short family TestFlight, then submission. "Scan" alone is taken on the store, so list it
-  under a name like "ImerTek Scan". The home-screen name can stay "Scan".
+  It lives at `/apps/scan/`, with `/privacy/` and `/support/` under it, for App Store Connect.
+- A short family TestFlight, then submission.
+- **Store name: ImerTek Scan** (decided December 2026). "Scan" and "ScanTek" are both taken; ScanTek
+  is also a lidar company (ScanTek 3D LLC). Reserve the name in App Store Connect when creating
+  the app record. The home-screen name stays "Scan".
 
 ## Verification
 
