@@ -50,6 +50,25 @@ struct PageEditingTests {
         #expect(pdf.page(at: 1)?.string?.contains("charlie") == true)
     }
 
+    @Test("One page is drawn as the PDF draws it, text and edits included")
+    func onePageAsShared() async throws {
+        let test = try TestLibrary()
+        let scan = try await test.library.add([page("alpha"), page("bravo")], scannedAt: Self.scannedAt)
+        try test.library.turnPage(at: 1, of: scan, clockwise: true)
+
+        let data = try await test.library.pdf(for: scan).pageData(at: 1)
+        let pdf = try #require(PDFDocument(data: data))
+        #expect(pdf.pageCount == 1)
+        let text = pdf.string ?? ""
+        #expect(text.contains("bravo") && !text.contains("alpha"))
+        let bounds = try #require(pdf.page(at: 0)).bounds(for: .mediaBox)
+        #expect(bounds.width > bounds.height, "the page is shown turned, as it's shared")
+
+        await #expect(throws: ScanPDF.ExportError.self) {
+            try await test.library.pdf(for: scan).pageData(at: 2)
+        }
+    }
+
     @Test("Deleting a page removes it, its files and its text, but never the last page")
     func deletePage() async throws {
         let test = try TestLibrary()

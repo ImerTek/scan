@@ -93,6 +93,35 @@ final class ScanUITests: XCTestCase {
         XCTAssertFalse(app.buttons["Page 2"].exists)
     }
 
+    /// Opens a page in the viewer, zooms in, and fits it again.
+    @MainActor
+    func testViewingAPage() throws {
+        let app = launchWithEmptyLibrary()
+
+        app.buttons["Scan Document"].tap()
+        let sample = app.buttons["Two-Page Letter, Two pages"]
+        XCTAssertTrue(sample.waitForExistence(timeout: 5), "the substitute scanner's samples are missing")
+        sample.tap()
+        XCTAssertTrue(app.buttons["Share PDF"].waitForExistence(timeout: 60), "the scan never opened")
+
+        app.buttons["Page 1"].firstMatch.tap()
+        let viewer = app.navigationBars["Page 1"]
+        XCTAssertTrue(viewer.waitForExistence(timeout: 10), "the page viewer never opened")
+        let pageText = app.textViews.firstMatch
+        XCTAssertTrue(pageText.waitForExistence(timeout: 5))
+        XCTAssertTrue((pageText.value as? String)?.contains("Fernhollow") == true, "the page's text layer isn't there")
+        let fit = app.buttons["Fit Page"]
+        XCTAssertFalse(fit.exists, "a page that fits needs no Fit Page button")
+
+        app.windows.firstMatch.pinch(withScale: 3, velocity: 2)
+        XCTAssertTrue(fit.waitForExistence(timeout: 5), "zooming in should offer Fit Page")
+        fit.tap()
+        XCTAssertFalse(fit.waitForExistence(timeout: 2), "Fit Page should go once the page fits")
+
+        app.buttons["Done"].tap()
+        XCTAssertTrue(app.buttons["Share PDF"].waitForExistence(timeout: 5))
+    }
+
     @MainActor
     func testLaunchPerformance() throws {
         // This measures how long it takes to launch your application.
