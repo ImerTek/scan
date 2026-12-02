@@ -27,7 +27,9 @@ still open; `LibraryMigrationTests` guards that.
 `Packages/ScanCore` holds the page geometry, page edits, quality presets and file naming. The
 roadmap is Phase 1 (scan to searchable PDF to share sheet), Phase 2 (library and search), Phase 3
 (page editing and quality), Phase 4 (App Store). The plan, with the reasoning behind it, is
-[`docs/PLAN.md`](docs/PLAN.md); read it before starting a phase.
+[`docs/PLAN.md`](docs/PLAN.md); read it before starting a phase. Phase 4 decisions so far: the
+store name is **ImerTek Scan** (the home-screen name stays "Scan"), and the privacy label is "Data
+Not Collected".
 
 ## Tech Stack
 
