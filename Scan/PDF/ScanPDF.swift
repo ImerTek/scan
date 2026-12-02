@@ -71,6 +71,15 @@ nonisolated struct ScanPDF: Transferable, Sendable {
         return SizeEstimate.bytes(sampleBytes: data.count, sampleCount: samples.count, pageCount: pages.count)
     }
 
+    /// One page of the PDF, drawn exactly as it's shared, for showing in the app.
+    ///
+    /// - Parameter index: The page's position in the scan
+    @concurrent
+    func pageData(at index: Int) async throws -> Data {
+        guard pages.indices.contains(index) else { throw ExportError.missingPage }
+        return try pdfData(for: [pages[index]])
+    }
+
     /// Draws `pages` at this PDF's settings.
     ///
     /// Each original is let go once its page is drawn, so a long scan holds

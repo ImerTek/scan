@@ -3,6 +3,7 @@
 //  Scan
 //
 
+import PDFKit
 import ScanCore
 import SwiftData
 import SwiftUI
@@ -86,7 +87,7 @@ struct ScanDetailView: View {
             }
         }
         .sheet(item: $viewedPage) { page in
-            ImageViewer(image: page.image, title: "Page \(page.number)")
+            PDFPageViewer(document: page.document, title: "Page \(page.number)")
         }
         .sheet(item: $croppingPage) { page in
             CropView(image: page.image, title: "Crop Page \(page.number)", initial: page.initial) { rect in
@@ -130,7 +131,7 @@ struct ScanDetailView: View {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: 16)], spacing: 16) {
                     ForEach(Array(scan.pages.enumerated()), id: \.element.imageID) { index, page in
                         Button {
-                            showPage(page, number: index + 1)
+                            showPage(number: index + 1)
                         } label: {
                             VStack(spacing: 6) {
                                 PageThumbnail(page: page, color: scan.color)
@@ -252,13 +253,18 @@ struct ScanDetailView: View {
         perform("Rotating a page") { try library.turnPage(at: index, of: scan, clockwise: clockwise) }
     }
 
-    /// Loads the full-size page, then shows it as it will be shared, so the
-    /// sheet presents with its image already in hand.
-    private func showPage(_ page: ScanPage, number: Int) {
+    /// Draws the page as a one-page PDF, exactly as it will be shared, then
+    /// shows it, so its text can be searched and selected as a reader would.
+    private func showPage(number: Int) {
+        let pdf = library.pdf(for: scan)
         Task {
-            if let stored = await imageStore.retrieveImage(uuid: page.imageID),
-               let image = await PageRenderer.preview(stored, crop: page.crop, turn: page.turn, color: scan.color) {
-                viewedPage = ViewedPage(number: number, image: image)
+            do {
+                let data = try await pdf.pageData(at: number - 1)
+                if let document = PDFDocument(data: data) {
+                    viewedPage = ViewedPage(number: number, document: document)
+                }
+            } catch {
+                ErrorHandler.shared.log(error, context: "Showing a page")
             }
         }
     }
@@ -377,11 +383,11 @@ private struct PageThumbnailKey: Hashable {
     let color: PageColor
 }
 
-/// A page shown full screen, keyed so `sheet(item:)` presents with its image
-/// already in hand.
+/// A page shown full screen, keyed so `sheet(item:)` presents with its PDF
+/// already drawn.
 private struct ViewedPage: Identifiable {
     let number: Int
-    let image: UIImage
+    let document: PDFDocument
     var id: Int { number }
 }
 
