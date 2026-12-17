@@ -77,7 +77,8 @@ Phase 1 tried both Vision requests on real scans: the line-by-line `VNRecognizeT
 - The icon is the **Lighthouse Page** (chosen by the owner, December 2026): a lighthouse whose tower
   is a page of text and whose lamp sweeps like a scanner's light, for Imer, the fisherman the
   studio is named after. As built: `Scan/AppIcon.icon`, an Icon Composer document.
-- Screenshots and the privacy label: "Data Not Collected" (confirmed by the owner,
+- The store listing is drafted in `docs/app-store/listing.md`, with the screenshots beside it.
+- Privacy label: "Data Not Collected" (confirmed by the owner,
   December 2026). The app sends nothing anywhere, so the label must stay true of every release.
 - The app's page on imertek.ca goes live: edit `src/_data/apps.json` in ImerTek/imertek.github.io.
   It lives at `/apps/scan/`, with `/privacy/` and `/support/` under it, for App Store Connect.

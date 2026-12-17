@@ -29,6 +29,8 @@ struct PDFPageViewer: View {
                 .background(.black)
                 .navigationTitle(title)
                 .navigationBarTitleDisplayMode(.inline)
+                // The page sits on black, so the title and buttons need to be light.
+                .toolbarColorScheme(.dark, for: .navigationBar)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button("Done") { dismiss() }
