@@ -29,7 +29,8 @@ roadmap is Phase 1 (scan to searchable PDF to share sheet), Phase 2 (library and
 (page editing and quality), Phase 4 (App Store). The plan, with the reasoning behind it, is
 [`docs/PLAN.md`](docs/PLAN.md); read it before starting a phase. Phase 4 decisions so far: the
 store name is **ImerTek Scan** (the home-screen name stays "Scan"), and the privacy label is "Data
-Not Collected".
+Not Collected". The app icon is `Scan/AppIcon.icon`, an Icon Composer document with SVG layers;
+its default, dark and tinted colours are in `icon.json`, so edit it there or in Icon Composer.
 
 ## Tech Stack
 
