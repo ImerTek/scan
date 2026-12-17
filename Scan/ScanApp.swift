@@ -18,8 +18,8 @@ struct ScanApp: App {
         ScanPDF.removeLeftoverExports()
 
         #if DEBUG
-        // UI tests start from an empty library each run and leave nothing behind.
-        if ProcessInfo.processInfo.arguments.contains(Self.temporaryLibraryArgument) {
+        // UI tests and screenshots use a library of their own and leave nothing behind.
+        if Self.hasArgument(Self.temporaryLibraryArgument) || Self.hasArgument(Self.sampleLibraryArgument) {
             let folder = FileManager.default.temporaryDirectory
                 .appending(path: "UITestPages-\(UUID().uuidString)", directoryHint: .isDirectory)
             imageStore = ImageStorageService(directory: folder)
@@ -35,6 +35,13 @@ struct ScanApp: App {
     var body: some Scene {
         WindowGroup {
             LibraryView()
+                #if DEBUG
+                .task {
+                    if Self.hasArgument(Self.sampleLibraryArgument) {
+                        await SampleLibrary.fill(ScanLibrary(context: container.mainContext, store: imageStore))
+                    }
+                }
+                #endif
         }
         .modelContainer(container)
         .environment(\.imageStore, imageStore)
@@ -43,6 +50,13 @@ struct ScanApp: App {
     #if DEBUG
     /// The launch argument that gives the app an empty, temporary library.
     static let temporaryLibraryArgument = "-temporaryLibrary"
+    /// The launch argument that gives the app a temporary library of sample
+    /// scans, for the App Store screenshots.
+    static let sampleLibraryArgument = "-sampleLibrary"
+
+    private static func hasArgument(_ argument: String) -> Bool {
+        ProcessInfo.processInfo.arguments.contains(argument)
+    }
     #endif
 
     private static func makeContainer(inMemory: Bool) -> ModelContainer {

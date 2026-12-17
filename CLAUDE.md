@@ -71,6 +71,10 @@ commit (`502ee12`), adapted to one folder of pages that tests can point at a tem
 `ImageViewer` has since been replaced by `PDFPageViewer`, which shows the page as the shared
 PDF so its text can be selected in the app.
 
+`scripts/app-store-screenshots.sh` retakes the App Store screenshots. It runs `ScreenshotTests`
+(skipped otherwise) against `-sampleLibrary`, a DEBUG-only library of invented documents. The
+listing text is `docs/app-store/listing.md`.
+
 UI tests launch the app with `-temporaryLibrary` (DEBUG only), which gives it an in-memory
 library and a temporary page folder, so each run starts empty.
 
