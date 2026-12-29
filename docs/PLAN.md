@@ -77,12 +77,18 @@ Phase 1 tried both Vision requests on real scans: the line-by-line `VNRecognizeT
 - The icon is the **Lighthouse Page** (chosen by the owner, December 2026): a lighthouse whose tower
   is a page of text and whose lamp sweeps like a scanner's light, for Imer, the fisherman the
   studio is named after. As built: `Scan/AppIcon.icon`, an Icon Composer document.
-- The store listing is drafted in `docs/app-store/listing.md`, with the screenshots beside it.
+- The store listing is in `docs/app-store/listing.md`, with the screenshots beside it: one set at
+  1320 x 2868 for the large Dynamic Island iPhones and one at 1206 x 2622 for the medium ones,
+  which App Store Connect requires.
 - Privacy label: "Data Not Collected" (confirmed by the owner,
   December 2026). The app sends nothing anywhere, so the label must stay true of every release.
-- The app's page on imertek.ca goes live: edit `src/_data/apps.json` in ImerTek/imertek.github.io.
-  It lives at `/apps/scan/`, with `/privacy/` and `/support/` under it, for App Store Connect.
-- A short family TestFlight, then submission.
+- The app's page on imertek.ca is live, with the screenshots: edit `src/_data/apps.json` in
+  ImerTek/imertek.github.io. It lives at `/apps/scan/`, with `/privacy/` and `/support/` under it,
+  for App Store Connect.
+- **Submitted for review** (December 2026): version 1.0, build 1. The answer to App Store
+  Connect's encryption question is "none", and to China's AI-generated content question "no".
+- Once it's approved: add the App Store link and "Released" to the app's entry in `apps.json`,
+  tag `v1.0` here, and add it to the changelog.
 - **Store name: ImerTek Scan** (decided December 2026). "Scan" and "ScanTek" are both taken; ScanTek
   is also a lidar company (ScanTek 3D LLC). Reserve the name in App Store Connect when creating
   the app record. The home-screen name stays "Scan".

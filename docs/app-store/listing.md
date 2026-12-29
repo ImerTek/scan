@@ -73,11 +73,16 @@ Not asked for on a first version.
 
 ## Notes for App Review
 
-ImerTek Scan needs no account and no network connection. To try it, tap the scan button at the top right of the library, allow the camera, photograph a printed page and save. Open the scan and tap a page to select its text, or tap Share PDF to export it. Scanning needs a real iPhone; the document camera doesn't work in the Simulator.
+ImerTek Scan needs no account and no network connection. To try it, tap the scan button at the top right of the library, allow the camera, photograph a printed page and save. Open the scan, tap a page, then press and hold a word to select text. Tap Share PDF to export the scan.
 
 ## Screenshots
 
-`screenshots/`, in order, for the 6.9-inch iPhone. Retake them with
-`scripts/app-store-screenshots.sh`; the captions are in `scripts/caption-screenshots.swift`.
-The documents in them are invented. The camera isn't shown, because it doesn't run in the
-Simulator.
+Two sets of the same five, in order. App Store Connect names the slots by kind of iPhone:
+
+- `screenshots/`, 1320 x 2868, for the large Dynamic Island iPhones (iPhone 18 Pro Max).
+- `screenshots-medium/`, 1206 x 2622, for the medium Dynamic Island iPhones (iPhone 18 Pro).
+  Apple lists this set as required.
+
+Retake them with `scripts/app-store-screenshots.sh`; the captions are in
+`scripts/caption-screenshots.swift`. The documents in them are invented. The camera isn't shown,
+because it doesn't run in the Simulator.

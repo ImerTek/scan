@@ -1,5 +1,6 @@
-// Puts each captured screen under its caption, at the App Store's 6.9-inch size.
-// Usage: swift caption-screenshots.swift <exported attachments> <output folder>
+// Puts each captured screen under its caption, at the App Store's size for the large
+// Dynamic Island iPhones, and makes a copy at the size for the medium ones.
+// Usage: swift caption-screenshots.swift <exported attachments> <large folder> <medium folder>
 import AppKit
 
 struct Shot {
@@ -31,13 +32,31 @@ func colour(_ hex: Int) -> NSColor {
 }
 
 let size = CGSize(width: 1320, height: 2868)
+/// The medium Dynamic Island iPhones, such as the iPhone 18 Pro. The same shape to within a
+/// pixel, so the large image is scaled down.
+let mediumSize = CGSize(width: 1206, height: 2622)
 let paper = colour(0xf2ede3), ink = colour(0x1c1a16), navy = colour(0x10243a)
 
+/// No alpha channel: App Store Connect refuses screenshots that have one.
+func canvas(_ size: CGSize) -> CGContext {
+    CGContext(data: nil, width: Int(size.width), height: Int(size.height), bitsPerComponent: 8,
+              bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!,
+              bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
+}
+
+func scaled(_ image: CGImage, to size: CGSize) -> CGImage {
+    let context = canvas(size)
+    context.interpolationQuality = .high
+    context.draw(image, in: CGRect(origin: .zero, size: size))
+    return context.makeImage()!
+}
+
+func writePNG(_ image: CGImage, to url: URL) throws {
+    try NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])!.write(to: url)
+}
+
 func compose(_ shot: Shot, screen: CGImage) -> CGImage {
-    // No alpha channel: App Store Connect refuses screenshots that have one.
-    let context = CGContext(data: nil, width: Int(size.width), height: Int(size.height), bitsPerComponent: 8,
-                            bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!,
-                            bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
+    let context = canvas(size)
     context.interpolationQuality = .high
     context.setFillColor((shot.isLead ? navy : paper).cgColor)
     context.fill(CGRect(origin: .zero, size: size))
@@ -65,9 +84,12 @@ func compose(_ shot: Shot, screen: CGImage) -> CGImage {
 }
 
 let raw = URL(filePath: CommandLine.arguments[1]), output = URL(filePath: CommandLine.arguments[2])
+let mediumOutput = URL(filePath: CommandLine.arguments[3])
 let manifest = try JSONDecoder().decode([Attachments].self, from: Data(contentsOf: raw.appending(path: "manifest.json")))
 let files = manifest.flatMap(\.attachments)
-try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
+for folder in [output, mediumOutput] {
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+}
 
 for (index, shot) in shots.enumerated() {
     guard let file = files.first(where: { $0.suggestedHumanReadableName.hasPrefix(shot.name + "_") }),
@@ -75,6 +97,7 @@ for (index, shot) in shots.enumerated() {
           screen.width == Int(size.width), screen.height == Int(size.height) else {
         fatalError("No 1320 x 2868 capture named \(shot.name)")
     }
-    let png = NSBitmapImageRep(cgImage: compose(shot, screen: screen)).representation(using: .png, properties: [:])!
-    try png.write(to: output.appending(path: "\(index + 1)-\(shot.name).png"))
+    let image = compose(shot, screen: screen), name = "\(index + 1)-\(shot.name).png"
+    try writePNG(image, to: output.appending(path: name))
+    try writePNG(scaled(image, to: mediumSize), to: mediumOutput.appending(path: name))
 }
