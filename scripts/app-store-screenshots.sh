@@ -1,7 +1,8 @@
 #!/bin/bash
 # Takes the App Store screenshots: runs the app with its sample library in the
 # Simulator, captures each screen, and adds the captions.
-# Output: docs/app-store/screenshots/, 1320 x 2868 (the 6.9-inch size).
+# Output: docs/app-store/screenshots/, 1320 x 2868, for the large Dynamic Island iPhones, and
+# docs/app-store/screenshots-medium/, 1206 x 2622, for the medium ones.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -22,4 +23,4 @@ TEST_RUNNER_CAPTURE_SCREENSHOTS=1 xcodebuild test -quiet -project Scan.xcodeproj
     -only-testing:ScanUITests/ScreenshotTests -resultBundlePath "$work/result.xcresult"
 xcrun xcresulttool export attachments --path "$work/result.xcresult" --output-path "$work/raw"
 
-swift scripts/caption-screenshots.swift "$work/raw" docs/app-store/screenshots
+swift scripts/caption-screenshots.swift "$work/raw" docs/app-store/screenshots docs/app-store/screenshots-medium
