@@ -45,7 +45,7 @@ ImerTek Scan is free. There are no ads, subscriptions or in-app purchases, and t
 
 The source code is public, at github.com/ImerTek/scan.
 
-Text recognition does best with clear print. Handwriting, faint receipts and creased pages may not be read correctly, so check anything important against the original.
+Text recognition is set up for English, and does best with clear print. Handwriting, faint receipts and creased pages may not be read correctly, so check anything important against the original.
 
 Requires an iPhone with iOS 27 or later.
 
@@ -73,7 +73,36 @@ Not asked for on a first version.
 
 ## Notes for App Review
 
-ImerTek Scan needs no account and no network connection. To try it, tap the scan button at the top right of the library, allow the camera, photograph a printed page and save. Open the scan, tap a page, then press and hold a word to select text. Tap Share PDF to export the scan.
+Limit: 4,000 characters. These answer Apple's Guideline 2.1 information request of December 2026.
+Sent to Apple, with the screen recording attached, on December 30, 2026.
+
+**1. Screen recording**
+Attached. It was recorded on a physical iPhone 13 running iOS 27.2.1, and begins with launching the app. The app has no accounts, no user-generated content shared between users, and no paid content, so those flows do not apply. Personal contact details and unrelated apps have been blurred for privacy; the app itself is otherwise shown as recorded.
+
+**2. Purpose and audience**
+ImerTek Scan turns paper documents into searchable PDFs. It is for anyone who wants to keep or send letters, receipts, forms or other printed pages. A photo of a page can't easily be searched or filed. The app straightens each page, recognises its text on the device, and creates a PDF that looks like the original, with text that can be searched, selected and copied. It is free and works offline.
+
+**3. Setup and access**
+No login, setup or sample files are needed; any printed page will work.
+
+- Tap Scan Document, or the scan button at the top right of the library, and allow camera access.
+- Photograph one or more printed pages and tap Save. The scan opens once its text has been read.
+- Tap a page to view it, then press and hold a word to select text.
+- Tap Edit to reorder, rotate, crop, delete or add pages.
+- Choose a colour and size, then tap Share PDF to export.
+- In the library, search by title or by words on the page.
+
+**4. External services**
+None. The app uses only Apple frameworks on the device, including VisionKit for scanning, Vision for text recognition, PDFKit for viewing pages and SwiftData for storage. It uses no third-party data provider, authentication service, payment processor or AI service. The developer collects no data. Scans leave the device only when the user shares them, or as part of the user's own device backup.
+
+**5. Regional differences**
+The app's features and content are the same in all regions. The interface is in English, and text recognition is configured for English.
+
+**6. Regulated industry or protected material**
+Not applicable. The app is a general-purpose document scanner, does not operate in a highly regulated industry, and includes no protected third-party material.
+
+**7. In-App Purchase**
+None. The app is free, with no in-app purchases, subscriptions or paid features.
 
 ## Screenshots
 
