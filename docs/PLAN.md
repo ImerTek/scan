@@ -85,10 +85,15 @@ Phase 1 tried both Vision requests on real scans: the line-by-line `VNRecognizeT
 - The app's page on imertek.ca is live, with the screenshots: edit `src/_data/apps.json` in
   ImerTek/imertek.github.io. It lives at `/apps/scan/`, with `/privacy/` and `/support/` under it,
   for App Store Connect.
+- A family TestFlight before submission (December 2026). The owner called it a light test rather
+  than a thorough one, and was satisfied with it.
 - **Submitted for review** (December 2026): version 1.0, build 1. The answer to App Store
   Connect's encryption question is "none", and to China's AI-generated content question "no".
-- Once it's approved: add the App Store link and "Released" to the app's entry in `apps.json`,
-  tag `v1.0` here, and add it to the changelog.
+  App Review asked for more information under Guideline 2.1; the answers, sent with a screen
+  recording, are in `docs/app-store/listing.md`.
+- **Approved and released** (January 2027). The App Store link,
+  https://apps.apple.com/app/id6848790711, is on the app's page on imertek.ca. Each release is
+  tagged here (`v1.0`) and described in `CHANGELOG.md`.
 - **Store name: ImerTek Scan** (decided December 2026). "Scan" and "ScanTek" are both taken; ScanTek
   is also a lidar company (ScanTek 3D LLC). Reserve the name in App Store Connect when creating
   the app record. The home-screen name stays "Scan".
